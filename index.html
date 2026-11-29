@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Enquête citoyenne à San Pedro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Une colonne : en-tête marine, bulletin en questions */
+:root{--bg:#f3f6f8;--card:#fff;--fg:#10222e;--muted:#52656f;--line:#cfdae0;--sea:#00794a;--on-sea:#fff;--sun:#f77f00;--wa:#0f6b4f;
+--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Source Sans 3',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c171e;--card:#13232d;--fg:#e8f0f3;--muted:#9db1bc;--line:#2a404d;--sea:#3fcf93;--on-sea:#062417;--wa:#187a5b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c171e;--card:#13232d;--fg:#e8f0f3;--muted:#9db1bc;--line:#2a404d;--sea:#3fcf93;--on-sea:#062417;--wa:#187a5b;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:17px/1.5 var(--body)}
+*{box-sizing:border-box}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+h1,h2{color:var(--sea)}
+.flag{height:18px;background:linear-gradient(90deg,#f77f00 33.33%,#fff 33.33% 66.66%,#009e60 66.66%);border-block:1px solid var(--line)}
+input{accent-color:var(--sun)!important}
+header .wrap{padding-block:32px 24px}
+h1{font:800 clamp(1.8rem,7.5vw,3rem)/1.1 var(--display);margin:0 0 12px}
+h2{font:600 1.35rem/1.2 var(--display);margin:32px 0 12px}
+header p{margin:0;max-width:52ch}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:8px;margin:0 0 16px;padding:12px 16px 16px;min-width:0}
+legend{font-weight:600;padding:0 4px}
+label{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
+input,select,textarea{font:inherit;accent-color:var(--sea)}
+input[type=text],select,textarea{width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:10px}
+textarea{min-height:90px}
+.btn{display:block;width:100%;text-align:center;font:600 1.05rem var(--body);padding:14px;border-radius:8px;border:0;background:var(--wa);color:#fff;text-decoration:none;cursor:pointer;margin-top:12px}
+.btn.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.note{color:var(--muted);font-size:.95rem}
+.err{border-left:4px solid var(--sun);padding-left:12px;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px dashed var(--line);padding:12px;border-radius:6px;font-size:.9rem}
+footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 32px}
+</style>
+<header><div class="flag" role="img" aria-label="Couleurs du drapeau ivoirien : orange, blanc, vert"></div><div class="wrap">
+<h1>ENQUÊTE CITOYENNE À SAN PEDRO</h1>
+<p>Donnez votre avis sur les prochaines élections municipales. Le questionnaire prend deux minutes et votre réponse part par WhatsApp.</p>
+</div></header>
+<main class="wrap">
+
+<section id="vue-avis">
+<h2>Votre avis</h2>
+<p class="note">Consultation indépendante. Ce n'est pas un site officiel du PDCI-RDA ni de la Commission électorale, et ce n'est pas un vote.</p>
+<form id="f" novalidate><div id="qs"></div>
+<fieldset><legend>Votre quartier ou village (facultatif)</legend><input type="text" id="quartier" maxlength="40"></fieldset>
+<fieldset><legend>Un message ou une attente (facultatif)</legend><textarea id="com" maxlength="300"></textarea></fieldset>
+<fieldset><legend>Votre accord</legend><label><input type="checkbox" id="ok"><span>J'ai 18 ans ou plus. J'accepte que l'organisateur reçoive mes réponses avec mon numéro WhatsApp, et les utilise uniquement pour cette consultation. La réponse n'est donc pas anonyme pour lui.</span></label></fieldset>
+<p class="err" id="err" role="alert" hidden></p>
+<a class="btn" id="wa" href="https://wa.me/2250797751229" target="_blank" rel="noopener">Cliquez pour soumettre par WhatsApp</a>
+<p class="note">WhatsApp s'ouvre avec votre réponse déjà écrite. Appuyez sur « Envoyer » dans WhatsApp pour qu'elle nous parvienne.</p>
+</form>
+<div id="envoi" hidden>
+<p>Si WhatsApp ne s'est pas ouvert, copiez ce message et envoyez-le au <strong style="user-select:all">+225 07 97 75 12 29</strong>.</p>
+<pre id="msg"></pre>
+<button class="btn alt" type="button" id="copy">Copier le message</button>
+</div>
+</section>
+<footer class="note">Les réponses viennent de volontaires. Elles ne représentent pas l'ensemble de la population de San Pedro. La loi électorale ivoirienne interdit de publier des sondages à partir de la publication de la liste électorale définitive.</footer>
+</main>
+<script>
+const Q=[
+["Quelle est votre situation à San Pedro ?",["J'y habite et je suis inscrit sur la liste électorale","J'y habite sans être inscrit","Je n'y habite pas"]],
+["Souhaitez-vous que le PDCI-RDA présente un candidat aux prochaines municipales ?",["Oui","Non","Sans avis"]],
+["Souhaitez-vous que le PDCI-RDA remporte la mairie de San Pedro ?",["Oui","Non","Indifférent"]],
+["Connaissez-vous M. Jean Paul Soro ?",["Oui, bien","De nom seulement","Non"]],
+["Quelle est votre opinion sur une éventuelle candidature de M. Jean Paul Soro ?",["Très favorable","Plutôt favorable","Neutre","Plutôt défavorable","Très défavorable","Je ne peux pas juger"]],
+["Quelle est la priorité pour la commune ?",["Routes","Emploi des jeunes","Eau et électricité","Santé","Écoles","Salubrité","Sécurité","Autre"]]];
+const $=id=>document.getElementById(id), NUM="2250797751229";
+const wa=t=>"https://wa.me/"+NUM+"?text="+encodeURIComponent(t);
+Q.forEach(([q,o],i)=>{const f=document.createElement("fieldset");f.innerHTML="<legend>"+(i+1)+". "+q+"</legend>"+o.map((x,j)=>`<label><input type="radio" name="q${i}" id="q${i}_${j}" value="${j}"><span>${x}</span></label>`).join("");$("qs").appendChild(f)});
+const rid=Math.random().toString(36).slice(2,8).padEnd(6,"0");
+const picks=()=>Q.map((_,i)=>document.querySelector(`input[name=q${i}]:checked`));
+function message(){
+ const v=picks().map(x=>+x.value), clean=s=>s.replace(/\s+/g," ").trim();
+ let t="ENQUÊTE CITOYENNE À SAN PEDRO\n"+Q.map(([q,o],i)=>(i+1)+". "+q+"\n→ "+o[v[i]]).join("\n");
+ if($("quartier").value.trim())t+="\nQuartier : "+clean($("quartier").value);
+ if($("com").value.trim())t+="\nMessage : "+clean($("com").value);
+ return t+"\nCode : SP1-"+v.join("")+"-"+rid}
+$("wa").addEventListener("click",e=>{
+ const miss=picks().findIndex(x=>!x);
+ const m=miss>=0?"Répondez à la question "+(miss+1)+".":!$("ok").checked?"Cochez la case d'accord pour continuer.":"";
+ $("err").textContent=m;$("err").hidden=!m;
+ if(m){e.preventDefault();$("envoi").hidden=true;$("err").scrollIntoView({block:"center"});return}
+ const t=message();$("msg").textContent=t;$("wa").href=wa(t);$("envoi").hidden=false});
+$("f").addEventListener("submit",e=>{e.preventDefault();$("wa").click()});
+$("f").addEventListener("input",()=>$("envoi").hidden=true);
+$("copy").onclick=()=>{const sel=()=>getSelection().selectAllChildren($("msg"));
+ try{navigator.clipboard.writeText($("msg").textContent).then(()=>$("copy").textContent="Message copié",sel)}catch(e){sel()}};
+</script>
+</body>
+</html>
